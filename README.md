@@ -56,4 +56,6 @@ RSS がないサイトを足すときは、`tayori/sources.py` に取得の関�
 
 ## テスト
 
-    python3 -m unittest discover -s tests
+    bin/check
+
+単体テストとコマンドの起動確認を行う。ネットワークと Vault には触れない。開発のルールは `CLAUDE.md` にある。

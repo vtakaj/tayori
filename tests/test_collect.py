@@ -145,6 +145,16 @@ class ProfilesTest(unittest.TestCase):
             self.assertTrue(prof["note"]["heading"].startswith("## "))
             self.assertTrue(all(collect.domains(prof)))
 
+    def test_bundled_profiles_are_consistent(self):
+        markers = []
+        for name in collect.profile_names():
+            prof = collect.load_profile(name)
+            self.assertTrue((collect.ROOT / "curation" / (name + ".md")).is_file(), name)
+            for src in prof["sources"]:
+                self.assertIn(src["type"], sources.HANDLERS, "%s: %s" % (name, src["name"]))
+            markers.append(prof["note"]["marker"])
+        self.assertEqual(len(markers), len(set(markers)))
+
     def test_domains(self):
         self.assertEqual(collect.domains(collect.load_profile("ai-news"))[:2], ["forbesjapan.com", "rss.itmedia.co.jp"])
         self.assertIn("api.github.com", collect.domains(collect.load_profile("security")))

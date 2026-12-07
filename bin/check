@@ -1,0 +1,13 @@
+#!/bin/sh
+# 開発用の検査。フック（.claude/settings.json）と GitHub Actions から呼ぶ。
+# ネットワークと Vault には触れない。
+cd "$(dirname "$0")/.." || exit 1
+PYTHON="${PYTHON:-python3}"
+
+"$PYTHON" -m unittest discover -s tests || exit 1
+
+# コマンドとして起動できること（bin/tayori と cli.py の構文、プロファイルの読み込み）
+list=$("$PYTHON" -I bin/tayori profiles) || exit 1
+for name in $(printf '%s\n' "$list" | cut -f1); do
+    "$PYTHON" -I bin/tayori domains "$name" >/dev/null || exit 1
+done

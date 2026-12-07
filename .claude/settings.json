@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bin/check)",
+      "Bash(python3 -m unittest discover -s tests)",
+      "Bash(python3 -I bin/tayori profiles)",
+      "Bash(python3 -I bin/tayori domains:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "out=$(\"$CLAUDE_PROJECT_DIR\"/bin/check 2>&1) || { echo \"bin/check が失敗しました。直してください。\" >&2; echo \"$out\" >&2; exit 2; }",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
