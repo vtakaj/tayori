@@ -1,5 +1,13 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# 自分の環境の値（Vault の場所）。書き方は config.example.json を見る
+config.json
+
+# Claude Code が手元に作るもの
 .claude/.cc-writes/
 .claude/settings.local.json
+
+# ruff のキャッシュ
+.ruff_cache/

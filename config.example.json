@@ -1,0 +1,6 @@
+{
+  "vault": "~/Documents/MyVault",
+  "daily_notes": "daily_notes",
+  "template": "templates/daily_note_template.md",
+  "state_dir": ".claude/state/tayori"
+}

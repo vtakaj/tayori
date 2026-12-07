@@ -1,17 +1,20 @@
 # キュレーションの手順（全プロファイル共通）
 
 定期タスクから呼ばれた Claude が、この手順と `curation/<プロファイル名>.md` に従ってダイジェストを作る。
-会話と出力はすべて日本語にする。以下の `PROFILE` はプロファイル名（`security`、`ai-news` など）に読み替える。
+会話と出力はすべて日本語にする。以下のコマンドは、次の 2 つを読み替えて実行する。
+
+- `PROFILE`：プロファイル名（`security`、`ai-news` など）
+- `TAYORI`：このリポジトリの絶対パス（この手順書のパスから `/curation/PROCEDURE.md` を除いたもの）
 
 ## 1. 集める
 
 アクセス先のホストを調べる（ネットワークは使わない）。
 
-    python3 -I /Users/takahashi/vtakaj/tayori/bin/tayori domains PROFILE
+    python3 -I TAYORI/bin/tayori domains PROFILE
 
 出てきたホストを Bash の allowed_domains に指定して、記事を集める。
 
-    python3 -I /Users/takahashi/vtakaj/tayori/bin/tayori collect PROFILE --out "$TMPDIR/tayori_PROFILE.json"
+    python3 -I TAYORI/bin/tayori collect PROFILE --out "$TMPDIR/tayori_PROFILE.json"
 
 出力の JSON を Read で読む。
 
@@ -54,7 +57,7 @@
 
 ## 4. デイリーノートに書き込む
 
-    python3 -I /Users/takahashi/vtakaj/tayori/bin/tayori put PROFILE --file "$TMPDIR/tayori_PROFILE.md"
+    python3 -I TAYORI/bin/tayori put PROFILE --file "$TMPDIR/tayori_PROFILE.md"
 
 - 今日のデイリーノートに書き込み、書き込んだファイルのパスを出す。ノートがなければテンプレートから作る
 - 同じ日に再実行すると、前の分を置き換える

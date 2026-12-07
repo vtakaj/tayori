@@ -1,6 +1,0 @@
-{
-  "vault": "~/vtakaj/haru",
-  "daily_notes": "daily_notes",
-  "template": "templates/dayly_notes_template.md",
-  "state_dir": ".claude/state/tayori"
-}

@@ -13,7 +13,10 @@ PROFILES = ROOT / "profiles"
 
 
 def load_config():
-    cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    path = ROOT / "config.json"
+    if not path.exists():
+        raise SystemExit("config.json がない。config.example.json を写して、vault を自分の Vault の場所にする")
+    cfg = json.loads(path.read_text(encoding="utf-8"))
     cfg["vault"] = Path(cfg["vault"]).expanduser()
     return cfg
 

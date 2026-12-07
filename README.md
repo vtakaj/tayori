@@ -15,10 +15,16 @@
 | `curation/PROCEDURE.md` | ダイジェストを作る手順（全プロファイル共通） |
 | `curation/<名前>.md` | どの記事を選び、どの小見出しに分けるか |
 | `tayori/` | コマンドの本体。標準ライブラリだけで動く（Python 3.9 以上と curl） |
-| `config.json` | Vault の場所、デイリーノートとテンプレートのパス、状態ファイルの置き場 |
+| `config.json` | Vault の場所、デイリーノートとテンプレートのパス、状態ファイルの置き場。自分の環境の値なので git に入れない |
 | `tests/` | 単体テスト |
 
 今あるプロファイルは `security`（セキュリティ情報）と `ai-news`（AI ニュース）。
+
+## 準備
+
+    cp config.example.json config.json
+
+`config.json` の `vault` を、自分の Obsidian の Vault の場所に書き換える。
 
 ## 使い方
 
@@ -49,7 +55,7 @@
 3. `python3 -I bin/tayori collect <名前>` で、取得できることと `errors` が空であることを確かめる
 4. 定期タスクを作る。指示文は次の 2 行でよい
 
-       /Users/takahashi/vtakaj/tayori/curation/PROCEDURE.md と curation/<名前>.md を読み、
+       （tayori を置いた場所）/curation/PROCEDURE.md と curation/<名前>.md を読み、
        プロファイル <名前> のダイジェストを作ってください。
 
 RSS がないサイトを足すときは、`tayori/sources.py` に取得の関数を書いて `HANDLERS` に登録する。

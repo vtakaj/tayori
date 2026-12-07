@@ -1,0 +1,9 @@
+#!/bin/sh
+# コミットの前に bin/check を走らせる。有効にするには、クローンごとに 1 回:
+#   git config core.hooksPath hooks
+ROOT="$(git rev-parse --show-toplevel)"
+"$ROOT/bin/check" || {
+    echo
+    echo "hooks/pre-commit がコミットを止めた。直すか、--no-verify でこの検査を飛ばす。"
+    exit 1
+}

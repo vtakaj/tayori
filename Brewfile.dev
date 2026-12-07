@@ -1,0 +1,5 @@
+# 開発するときだけ要るもの。動かすだけなら要らない（python3 と curl で動く）。
+#   brew bundle --file=Brewfile.dev
+# CI（.github/workflows/test.yml）の lint ジョブと同じものを、手元でも走らせるために入れる。
+brew "shellcheck"   # shell の静的解析。bin/check が見つければ走らせる
+brew "ruff"         # Python の静的解析。ruff.toml の E9・F だけを関門にする。bin/check が見つければ走らせる
