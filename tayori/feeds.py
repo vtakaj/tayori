@@ -1,7 +1,9 @@
 """RSS 2.0 / RSS 1.0（RDF）/ Atom の解析と、日付・文字列の小道具。"""
 import html
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
+import xml.parsers.expat
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
@@ -27,7 +29,24 @@ def parse_date(text):
 
 
 def strip_tags(text):
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text or ""))).strip()
+    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text or "")))
+    # 制御文字と不可視の書式文字（ゼロ幅、書字方向の上書き、タグ文字）を落とす。
+    # 目に見えない指示を、要約を書く Claude に読ませないため
+    return "".join(c for c in text if unicodedata.category(c) not in ("Cc", "Cf")).strip()
+
+
+def _reject_entity_declarations(data):
+    # 標準の expat（macOS の Python 3.9 は 2.2.8）は、実体を入れ子にして展開させる攻撃
+    # （billion laughs）を防がない。フィードに実体の宣言は要らないので、あれば解析しない
+    def refuse(*args):
+        raise ValueError("実体の宣言（<!ENTITY>）を含むフィードは解析しない")
+
+    parser = xml.parsers.expat.ParserCreate()
+    parser.EntityDeclHandler = refuse
+    try:
+        parser.Parse(data, True)
+    except xml.parsers.expat.ExpatError:
+        pass  # 形式の誤りは、あとの ET.fromstring に報告させる
 
 
 def _local(tag):
@@ -45,6 +64,7 @@ def _child_text(el, *names):
 
 def parse_feed(data):
     """フィードの item / entry を dict のリストにする。source は呼び出し側で付ける。"""
+    _reject_entity_declarations(data)
     root = ET.fromstring(data)
     items = []
     for el in root.iter():

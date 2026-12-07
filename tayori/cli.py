@@ -8,7 +8,7 @@
 import argparse
 import json
 import sys
-from datetime import datetime
+from datetime import date, datetime
 
 from . import collect as collect_mod
 from . import note, state
@@ -65,6 +65,11 @@ def main(argv=None):
         cfg = collect_mod.load_config()
         body = open(args.file, encoding="utf-8").read() if args.file else sys.stdin.read()
         day = args.date or datetime.now(JST).date().isoformat()
+        try:  # 日付はファイル名になるので、形を確かめる（../ を通さない）
+            if date.fromisoformat(day).isoformat() != day:
+                raise ValueError(day)
+        except ValueError:
+            raise SystemExit(f"--date は YYYY-MM-DD で指定する: {day}")
         path, new = note.put(cfg, profile["note"]["marker"], profile["note"]["heading"], body, day,
                              dry_run=args.dry_run)
         if args.dry_run:

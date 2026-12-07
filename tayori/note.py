@@ -29,16 +29,44 @@ def merge(text, marker, day, heading, body):
             j += 1
         return text[:i] + block + text[j:]
 
-    # 2. マーカーを付ける前の形式（見出しだけ）のセクションがある: 次の「## 」見出しの直前までを置き換える
+    # 2. マーカーを付ける前の形式（見出しだけ）のセクションがある: 次の「## 」見出しか、
+    #    ほかのブロックのマーカーの直前までを置き換える（隣のブロックのマーカーを巻き込まない）
     lines = text.splitlines(keepends=True)
     for n, line in enumerate(lines):
         if line.rstrip("\n") == heading:
-            m = next((k for k in range(n + 1, len(lines)) if re.match(r"## ", lines[k])), len(lines))
+            m = next((k for k in range(n + 1, len(lines)) if re.match(r"## |<!-- \S+:\S+ ", lines[k])),
+                     len(lines))
             tail = "".join(lines[m:])
             return "".join(lines[:n]) + block + ("\n" + tail if tail else "")
 
     # 3. どちらもない: 末尾に足す
     return text.rstrip("\n") + "\n\n" + block
+
+
+def check_body(body):
+    """本文に書いてはいけないものがあれば、その理由を返す。なければ None。
+
+    本文は、外部の記事を読んだ Claude が書く。記事に仕込まれた指示に従ってしまった場合でも、
+    ノートを開いただけで外部に通信したり、コードが動いたりするものを Vault に入れない。
+    """
+    if not body.strip():
+        return "本文が空なので書き込まない"
+    lines = body.splitlines()
+    if any(line.startswith("## ") or line.startswith("# ") for line in lines):
+        return "本文に「# 」「## 」の見出しを含めない（小見出しは「### 」にする）"
+    if any(re.match(r"\s*(```|~~~)", line) for line in lines):
+        return "本文にコードブロックを含めない（dataviewjs などは Obsidian の中で実行される）"
+    if "![" in body:
+        return "本文に画像や埋め込み（![...]）を含めない（開いただけで外部に通信する）"
+    if re.search(r"<[A-Za-z/!?%]", re.sub(r"`[^`\n]*`", "", body)):
+        return "本文に HTML タグ、コメント、マーカーを含めない（製品名などの <...> は `...` で囲む）"
+    targets = re.findall(r"\]\(\s*<?([^)\s>]*)", body) + re.findall(r"(?m)^\s*\[[^\]\n]+\]:\s*(\S+)", body)
+    bad = [t for t in targets if not re.match(r"https?://", t)]
+    bad += [m.group(0) for m in re.finditer(r"[A-Za-z][A-Za-z0-9+.-]*://", body)
+            if m.group(0).lower() not in ("http://", "https://")]
+    if bad:
+        return f"リンクは http(s) だけにする: {bad[0]}"
+    return None
 
 
 @contextmanager
@@ -56,12 +84,9 @@ def _locked(lock_path):
 
 def put(cfg, marker, heading, body, day, dry_run=False):
     """day（YYYY-MM-DD）のデイリーノートにダイジェストを書く。ノートがなければテンプレートから作る。"""
-    if not body.strip():
-        raise SystemExit("本文が空なので書き込まない")
-    if "<!-- " + marker + ":" in body:
-        raise SystemExit("本文にマーカーを含めない（マーカーと見出しは put が付ける）")
-    if any(line.startswith("## ") or line.startswith("# ") for line in body.splitlines()):
-        raise SystemExit("本文に「# 」「## 」の見出しを含めない（小見出しは「### 」にする）")
+    problem = check_body(body)
+    if problem:
+        raise SystemExit(problem)
 
     note = cfg["vault"] / cfg["daily_notes"] / f"{day}.md"
     with _locked(cfg["vault"] / cfg["state_dir"] / ".lock"):

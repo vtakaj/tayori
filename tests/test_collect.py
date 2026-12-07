@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime, timezone
 from unittest import mock
 
-from tayori import collect, feeds, sources
+from tayori import collect, feeds, fetch, sources
 
 RSS = b"""<?xml version="1.0"?><rss version="2.0"><channel>
 <item><title>AI &amp; <b>agents</b></title><link>https://a.example/1</link>
@@ -46,7 +46,53 @@ class FeedsTest(unittest.TestCase):
         self.assertIsNone(feeds.parse_date(""))
 
 
+class UntrustedInputTest(unittest.TestCase):
+    def test_entity_declarations_are_rejected(self):
+        bomb = (b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;">]>'
+                b'<rss><channel><item><title>&b;</title></item></channel></rss>')
+        with self.assertRaises(ValueError):
+            feeds.parse_feed(bomb)
+        with self.assertRaises(ValueError):  # 文字コードを変えても見逃さない
+            feeds.parse_feed(bomb.replace(b'<?xml version="1.0"?>', b"").decode().encode("utf-16"))
+        # 実体を宣言しない DOCTYPE は通す
+        self.assertEqual(len(feeds.parse_feed(RSS.replace(b"<rss", b"<!DOCTYPE rss><rss", 1))), 2)
+
+    def test_invisible_characters_are_removed(self):
+        self.assertEqual(feeds.strip_tags("a\u200b\u202eb\U000e0041c\x07d"), "abcd")
+
+    def test_curl_command(self):
+        with mock.patch.object(fetch, "ca_bundle", return_value=None):
+            for url in ["http://a.example/", "file:///etc/hosts", "-o/tmp/x", "ftp://a.example/"]:
+                with self.assertRaises(ValueError):
+                    fetch.curl_command(url)
+            plain = fetch.curl_command("https://a.example/feed")
+            authed = fetch.curl_command("https://a.example/api", with_headers=True)
+        self.assertEqual(plain[-2:], ["--url", "https://a.example/feed"])
+        self.assertEqual(plain[plain.index("--proto-redir") + 1], "=https")
+        self.assertIn("-L", plain)
+        self.assertNotIn("-L", authed)  # トークンを付けた要求はリダイレクトを追わない
+        self.assertEqual(authed[authed.index("-H") + 1], "@-")
+
+    def test_headers_go_to_stdin_not_argv(self):
+        done = mock.Mock(stdout=b"ok")
+        with mock.patch.object(fetch, "ca_bundle", return_value=None), \
+                mock.patch.object(fetch.subprocess, "run", return_value=done) as run:
+            fetch.fetch("https://a.example/api", ["Authorization: Bearer SECRET"])
+        self.assertNotIn("SECRET", " ".join(run.call_args[0][0]))
+        self.assertIn(b"SECRET", run.call_args[1]["input"])
+
+    def test_profile_name_cannot_escape_the_profiles_directory(self):
+        for name in ["../config", "ai-news/../security", "/etc/passwd", ""]:
+            with self.assertRaises(SystemExit):
+                collect.load_profile(name)
+
+
 class CollectTest(unittest.TestCase):
+    def test_links_other_than_http_are_dropped(self):
+        rss = RSS.replace(b"https://a.example/1", b"obsidian://advanced-uri?commandid=x")
+        prof = self.profile({"name": "A", "type": "feed", "url": "u1"})
+        self.assertEqual(self.run_collect(prof, {"u1": rss})["count"], 0)
+
     def run_collect(self, profile, pages, **kw):
         with mock.patch.object(sources, "fetch", side_effect=lambda url, headers=(): pages[url]), \
                 mock.patch.object(sources.time, "sleep"):

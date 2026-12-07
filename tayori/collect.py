@@ -24,7 +24,8 @@ def profile_names():
 
 def load_profile(name):
     path = PROFILES / f"{name}.json"
-    if not path.exists():
+    # 名前はファイルのパスになるので、英小文字・数字・ハイフンだけにする（../ を通さない）
+    if not re.match(r"[a-z0-9][a-z0-9-]*$", name) or not path.exists():
         raise SystemExit(f"プロファイル {name} がない。使えるのは: {', '.join(profile_names())}")
     profile = json.loads(path.read_text(encoding="utf-8"))
     for s in profile["sources"]:
@@ -87,7 +88,10 @@ def collect(profile, hours=None, now=None, reported=None):
         limit = since - timedelta(hours=source.get("grace_hours", 0))
         for it in found:
             dt = parse_date(it["published"])
-            if not dt or dt < limit or not it["link"] or it["link"] in seen:
+            if not dt or dt < limit or it["link"] in seen:
+                continue
+            # リンクはノートに載るので、http(s) だけにする（obsidian:// や javascript: を通さない）
+            if not re.match(r"https?://[^\s()<>\[\]]+$", it["link"] or ""):
                 continue
             seen.add(it["link"])
             it = {"source": source["name"], **it, "published": dt.astimezone(JST).isoformat()}

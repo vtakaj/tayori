@@ -1,0 +1,13 @@
+# 依存パッケージは使っていない（標準ライブラリだけ）ので、見るのは GitHub Actions だけ
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    groups:
+      actions:
+        patterns: ["*"]
