@@ -1,0 +1,20 @@
+{
+  "name": "security",
+  "title": "セキュリティ情報",
+  "hours": {"default": 30, "monday": 72},
+  "note": {"marker": "security-digest", "heading": "## 🛡️ セキュリティ情報（自動収集）"},
+  "sources": [
+    {"name": "JPCERT/CC", "type": "feed", "url": "https://www.jpcert.or.jp/rss/jpcert.rdf"},
+    {"name": "IPA", "type": "feed", "url": "https://www.ipa.go.jp/security/alert-rss.rdf"},
+    {"name": "Security NEXT", "type": "feed", "url": "https://www.security-next.com/feed"},
+    {"name": "The Hacker News", "type": "feed", "url": "https://feeds.feedburner.com/TheHackersNews"},
+    {"name": "Publickey", "type": "feed", "url": "https://www.publickey1.jp/atom.xml"},
+    {"name": "Microsoft MSRC", "type": "feed", "url": "https://api.msrc.microsoft.com/update-guide/rss",
+     "only_first_revision": true, "exclude_summary_prefixes": ["This CVE was assigned by Chrome"]},
+    {"name": "AWS Security Bulletins", "type": "feed", "url": "https://aws.amazon.com/security/security-bulletins/rss/feed/"},
+    {"name": "ITmedia NEWS", "type": "feed", "url": "https://rss.itmedia.co.jp/rss/2.0/news_security.xml"},
+    {"name": "@IT", "type": "feed", "url": "https://rss.itmedia.co.jp/rss/2.0/ait_security.xml"},
+    {"name": "CISA KEV", "type": "cisa_kev", "grace_hours": 24},
+    {"name": "GitHub Advisory", "type": "github_advisory", "severities": ["critical", "high"]}
+  ]
+}

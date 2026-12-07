@@ -1,0 +1,26 @@
+{
+  "name": "ai-news",
+  "title": "AIニュース",
+  "hours": {"default": 30, "monday": 72},
+  "note": {"marker": "ai-news-digest", "heading": "## 🤖 AIニュース（自動収集）"},
+  "keywords": [
+    "AI", "人工知能", "生成", "LLM", "機械学習", "深層学習", "エージェント", "チャットボット", "ロボット",
+    "半導体", "データセンター", "GPT", "OpenAI", "オープンAI", "Anthropic", "アンソロピック", "Claude",
+    "Gemini", "Copilot", "DeepMind", "Mistral", "DeepSeek", "NVIDIA", "エヌビディア", "Hugging ?Face",
+    "xAI", "Grok", "Llama", "Perplexity", "Cursor", "Codex"
+  ],
+  "sources": [
+    {"name": "Forbes JAPAN", "type": "forbes_japan", "lists": [
+      {"url": "https://forbesjapan.com/category/technology_ai", "max_pages": 8},
+      {"url": "https://forbesjapan.com/articles/latest", "filter": true, "always_categories": ["AI"], "max_pages": 15}
+    ]},
+    {"name": "ITmedia AI+", "type": "feed", "url": "https://rss.itmedia.co.jp/rss/2.0/aiplus.xml"},
+    {"name": "MIT Technology Review", "type": "feed", "url": "https://www.technologyreview.jp/feed/", "filter": true},
+    {"name": "日経クロステック", "type": "feed", "url": "https://xtech.nikkei.com/rss/xtech-it.rdf", "filter": true},
+    {"name": "Publickey", "type": "feed", "url": "https://www.publickey1.jp/atom.xml", "filter": true},
+    {"name": "TechCrunch", "type": "feed", "url": "https://techcrunch.com/category/artificial-intelligence/feed/"},
+    {"name": "The Verge", "type": "feed", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"},
+    {"name": "OpenAI", "type": "feed", "url": "https://openai.com/news/rss.xml"},
+    {"name": "Google", "type": "feed", "url": "https://blog.google/technology/ai/rss/"}
+  ]
+}
