@@ -3,7 +3,7 @@ name: test
 # bin/check（単体テスト、コマンドの起動確認、静的解析）を走らせる。
 # ジョブを 2 つに分けている理由:
 #   lint … ruff と shellcheck。Python の版によらないので 1 回でよい
-#   test … macOS の python3（3.9）と最新版の両方で、単体テストを走らせる
+#   test … macOS で、付属の python3 と最新版の両方で単体テストを走らせる
 # ジョブ名は main のルールセットの必須チェック（lint、test）と対応している。名前を変えたり、
 # matrix にして「test (3.9)」のような名前にしたりすると、必須チェックが報告されずマージできなくなる。
 # 同じ理由で、経路フィルター（paths、paths-ignore）も付けない。
@@ -37,23 +37,22 @@ jobs:
           TAYORI_REQUIRE_LINT: "1"
 
   test:
-    runs-on: ubuntu-latest
+    # 動かす先が macOS なので macOS で走らせる。ubuntu-latest には Python 3.9 がもう用意されていない
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # 後に書いた版が python3 になる。3.9 は python3.9 で呼ぶ
+      # 定期タスクが使うのと同じ、macOS に付いてくる python3
+      - name: テスト（macOS の python3）
+        run: /usr/bin/python3 --version && bin/check
+        env:
+          PYTHON: /usr/bin/python3
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: |
-            3.9
-            3.x
-
-      - name: テスト（Python 3.9）
-        run: bin/check
-        env:
-          PYTHON: python3.9
+          python-version: 3.x
 
       - name: テスト（最新の Python）
         run: python3 --version && bin/check

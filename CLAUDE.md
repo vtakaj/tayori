@@ -18,7 +18,7 @@ git config core.hooksPath hooks    # クローンごとに 1 回。コミット�
 
 | 関門 | どこで |
 |---|---|
-| `bin/check` | `hooks/pre-commit`、Claude Code のフック（`.claude/settings.json`。Edit / Write のたび）、`.github/workflows/test.yml` の `test` ジョブ（Python 3.9 と最新版） |
+| `bin/check` | `hooks/pre-commit`、Claude Code のフック（`.claude/settings.json`。Edit / Write のたび）、`.github/workflows/test.yml` の `test` ジョブ（macOS。付属の python3 と最新版） |
 | `tests/test_conventions.py` | `bin/check` の中。下の「公開リポジトリの決まり」を確かめる |
 | `ruff check .`（`ruff.toml`: `E9`、`F`、対象 3.9） | 同じワークフローの `lint` ジョブ。手元では、入っていれば `bin/check` が走らせ、無ければそう表示する |
 | `shellcheck -S warning` | 同じ `lint` ジョブ。対象は `bin/check` と `hooks/pre-commit` |
